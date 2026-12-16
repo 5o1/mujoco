@@ -23,8 +23,10 @@ backend's float32 position readback limits resolution near the stop.
 
 ## Validation
 
-The W10 source prototype matched the ordinary upstream paths bit for bit
-with the attribute off on the ten W7 replay cases. Its constraint,
-collision, and sensor suites passed in double precision. The final wheel
-identity and full-suite receipts are recorded in the maintained-build
-verification report.
+The final CPython 3.12 wheel matched the official nightly bit for bit on
+the ten attribute-off W7 replay cases and reproduced all 288 recorded
+variant (a) A-key summary rows. On CPython 3.11 and 3.12, the native suite
+recorded 5,174 passes, one shared upstream failure, one skip, and one
+disabled test per fork run. The shared failure concerns a repeated XML
+assets include. The binding suite recorded 691 passes and 33 skips for
+each ABI. The companion Warp wheel remains at its suite gate.
