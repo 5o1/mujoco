@@ -2680,6 +2680,23 @@ rotations as unit quaternions.
    for ball and free joints. |br| The compiler expects the first value to be smaller than the second value. |br| Setting
    this attribute without specifying :at:`actuatorfrclimited` is an error if :at:`compiler-autolimits` is "false".
 
+.. _body-joint-predictivelimit:
+
+:at:`predictivelimit`: :at-val:`[false, true], "false"`
+   Enable predictive joint limits for this limited slide or hinge joint. The
+   solver considers both sides at every step. A separated side constrains the
+   acceleration needed to reach the margin surface. A side at or inside the
+   margin uses the regular spring-damper reference. The separated row uses the
+   true distance to determine impedance.
+
+   This adds two limit rows per awake joint, including when both sides are
+   separated. The landing target matches discrete integration and Euler
+   without implicit damping, subject to regularization and solver tolerance.
+   Landing is approximate under implicit integration and Euler with implicit
+   damping. RK4 does not have a corresponding one-step landing guarantee.
+   The three joint-limit sensors read the closer side, using the lower side
+   when the distances are equal.
+
 .. _body-joint-actuatorfrclimited:
 
 :at:`actuatorfrclimited`: :at-val:`[false, true, auto], "auto"`

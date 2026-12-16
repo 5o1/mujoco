@@ -8,6 +8,11 @@ Upcoming Version (not yet released)
 Significant new features
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
+- Added opt-in :ref:`predictive joint limits<body-joint-predictivelimit>` for limited slide and hinge joints.
+  Both sides participate in the constraint solve when enabled. Separated sides use the joint's existing
+  impedance and an acceleration reference based on the remaining margin distance. Joint-limit sensors
+  report the closer side. The default is false.
+
 .. youtube:: bOz-b5bSbcM
    :align: right
    :width: 40%
