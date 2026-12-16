@@ -819,6 +819,9 @@
                :ref:`limited<body-joint-limited>`
 
             .. grid-item::
+               :ref:`predictivelimit<body-joint-predictivelimit>`
+
+            .. grid-item::
                :ref:`actuatorfrclimited<body-joint-actuatorfrclimited>`
 
             .. grid-item::
@@ -5512,6 +5515,9 @@
 
             .. grid-item::
                :ref:`limited<default-joint-limited>`
+
+            .. grid-item::
+               :ref:`predictivelimit<default-joint-predictivelimit>`
 
             .. grid-item::
                :ref:`actuatorfrclimited<default-joint-actuatorfrclimited>`

@@ -10651,6 +10651,8 @@ if omitted.
 
 .. _default-joint-limited:
 
+.. _default-joint-predictivelimit:
+
 .. _default-joint-actuatorfrclimited:
 
 .. _default-joint-actuatorgravcomp:
