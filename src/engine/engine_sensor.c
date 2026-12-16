@@ -214,14 +214,21 @@ static int isBodyInSubtree(const mjModel* m, int body, int root) {
 }
 
 
-// return index of first limit constraint matching type and objid, or -1 if absent
-static int findLimitConstraint(const mjData* d, mjtConstraint type, int objid) {
+// Return the closest side for predictive joint limits, or the first matching row otherwise.
+static int findLimitConstraint(const mjModel* m, const mjData* d, mjtConstraint type, int objid) {
+  int closest = -1;
+  int predictive_limits = type == mjCNSTR_LIMIT_JOINT && m->jnt_predictivelimit[objid];
   for (int j=d->ne+d->nf; j < d->nefc; j++) {
     if (d->efc_type[j] == type && d->efc_id[j] == objid) {
-      return j;
+      if (!predictive_limits) {
+        return j;
+      }
+      if (closest < 0 || d->efc_pos[j] < d->efc_pos[closest]) {
+        closest = j;
+      }
     }
   }
-  return -1;
+  return closest;
 }
 
 
@@ -890,7 +897,7 @@ static void mj_computeSensorPos(const mjModel* m, mjData* d, int i, mjtNum* sens
     {
       mjtConstraint ctype = (type == mjSENS_JOINTLIMITPOS)
                             ? mjCNSTR_LIMIT_JOINT : mjCNSTR_LIMIT_TENDON;
-      int j = findLimitConstraint(d, ctype, objid);
+      int j = findLimitConstraint(m, d, ctype, objid);
       sensordata[0] = (j >= 0) ? d->efc_pos[j] - d->efc_margin[j] : 0;
     }
     break;
@@ -1123,7 +1130,7 @@ static void mj_computeSensorVel(const mjModel* m, mjData* d, int i, mjtNum* sens
     {
       mjtConstraint ctype = (type == mjSENS_JOINTLIMITVEL)
                             ? mjCNSTR_LIMIT_JOINT : mjCNSTR_LIMIT_TENDON;
-      int j = findLimitConstraint(d, ctype, objid);
+      int j = findLimitConstraint(m, d, ctype, objid);
       sensordata[0] = (j >= 0) ? d->efc_vel[j] : 0;
     }
     break;
@@ -1385,7 +1392,7 @@ static void mj_computeSensorAcc(const mjModel* m, mjData* d, int i, mjtNum* sens
     {
       mjtConstraint ctype = (type == mjSENS_JOINTLIMITFRC)
                             ? mjCNSTR_LIMIT_JOINT : mjCNSTR_LIMIT_TENDON;
-      int j = findLimitConstraint(d, ctype, objid);
+      int j = findLimitConstraint(m, d, ctype, objid);
       sensordata[0] = (j >= 0) ? d->efc_force[j] : 0;
     }
     break;

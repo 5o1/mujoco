@@ -318,6 +318,7 @@
                 <attribute name="axis" type="array" array_type="float" array_size="3" default="0 0 1"/>
                 <attribute name="springdamper" type="array" array_type="float" array_size="2"/>
                 <attribute name="limited" type="keyword" valid_values="false true auto" default="auto"/>
+                <attribute name="predictivelimit" type="keyword" valid_values="false true" default="false"/>
                 <attribute name="actuatorfrclimited" type="keyword" valid_values="false true auto" default="auto"/>
                 <attribute name="solreflimit" type="array" array_type="float" array_size="2" default="0.02 1"/>
                 <attribute name="solimplimit" type="array" array_type="float" array_size="5" default="0.9 0.95 0.001 0.5 2"/>
@@ -744,6 +745,7 @@
             <attribute name="axis" type="array" array_type="float" array_size="3" default="0 0 1"/>
             <attribute name="springdamper" type="array" array_type="float" array_size="2"/>
             <attribute name="limited" type="keyword" valid_values="false true auto" default="auto"/>
+            <attribute name="predictivelimit" type="keyword" valid_values="false true" default="false"/>
             <attribute name="actuatorfrclimited" type="keyword" valid_values="false true auto" default="auto"/>
             <attribute name="solreflimit" type="array" array_type="float" array_size="2" default="0.02 1"/>
             <attribute name="solimplimit" type="array" array_type="float" array_size="5" default="0.9 0.95 0.001 0.5 2"/>
@@ -1311,6 +1313,7 @@
                 <attribute name="axis" type="array" array_type="float" array_size="3" default="0 0 1"/>
                 <attribute name="springdamper" type="array" array_type="float" array_size="2"/>
                 <attribute name="limited" type="keyword" valid_values="false true auto" default="auto"/>
+                <attribute name="predictivelimit" type="keyword" valid_values="false true" default="false"/>
                 <attribute name="actuatorfrclimited" type="keyword" valid_values="false true auto" default="auto"/>
                 <attribute name="solreflimit" type="array" array_type="float" array_size="2" default="0.02 1"/>
                 <attribute name="solimplimit" type="array" array_type="float" array_size="5" default="0.9 0.95 0.001 0.5 2"/>

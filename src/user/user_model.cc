@@ -2925,6 +2925,7 @@ void mjCModel::CopyTree(mjModel* m) {
       pj->plasticadr_        = m->jnt_plasticadr[jid];
       if (pj->springyield > 0) { plasticadr += pj->nq(); }
       m->jnt_limited[jid]       = (mjtBool)pj->is_limited();
+      m->jnt_predictivelimit[jid] = pj->predictive_limits;
       m->jnt_actfrclimited[jid] = (mjtBool)pj->is_actfrclimited();
       m->jnt_actgravcomp[jid]   = pj->actgravcomp;
       m->jnt_qposadr[jid]       = pj->qposadr_;
@@ -7823,6 +7824,8 @@ void mjCModel::BackValues(const mjModel* m, bool tospec, bool write) {
               m->jnt_limited[i],
               pj->compiler,
               rotates && m->jnt_limited[i] ? degrees : 1);
+
+    copy(&pj->spec.predictive_limits, &pj->predictive_limits, m->jnt_predictivelimit + i);
 
     // other joint data
     copy(pj->spec.solref_limit, pj->solref_limit, m->jnt_solref + mjNREF * i, mjNREF);

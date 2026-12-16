@@ -335,6 +335,7 @@ inline constexpr mjXAttr kJointAttrs[] = {
   {"axis", mjXAttr::kDouble, 3, true, false, false, true, (int)offsetof(mjsJoint, axis)},
   {"springdamper", mjXAttr::kDouble, 2, true, false, false, true, (int)offsetof(mjsJoint, springdamper)},
   {"limited", mjXAttr::kEnum, 1, true, false, false, true, (int)offsetof(mjsJoint, limited), FalseTrueAuto_map, FalseTrueAuto_sz},
+  {"predictivelimit", mjXAttr::kBool, 1, true, false, false, false, (int)offsetof(mjsJoint, predictive_limits)},
   {"actuatorfrclimited", mjXAttr::kEnum, 1, true, false, false, true, (int)offsetof(mjsJoint, actfrclimited), FalseTrueAuto_map, FalseTrueAuto_sz},
   {"solreflimit", mjXAttr::kNum, mjNREF, false, false, false, false, (int)offsetof(mjsJoint, solref_limit)},
   {"solimplimit", mjXAttr::kNum, mjNIMP, false, false, false, false, (int)offsetof(mjsJoint, solimp_limit)},

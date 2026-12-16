@@ -1426,6 +1426,7 @@
         <xs:documentation>saved unless free</xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attribute name="predictivelimit" type="kw_bool" default="false"/>
     <xs:attribute name="actuatorfrclimited" type="kw_FalseTrueAuto" default="auto">
       <xs:annotation>
         <xs:documentation>saved for slide/hinge</xs:documentation>
@@ -4042,6 +4043,7 @@
         <xs:documentation>saved unless free</xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attribute name="predictivelimit" type="kw_bool" default="false"/>
     <xs:attribute name="actuatorfrclimited" type="kw_FalseTrueAuto" default="auto">
       <xs:annotation>
         <xs:documentation>saved for slide/hinge</xs:documentation>

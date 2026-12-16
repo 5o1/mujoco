@@ -375,6 +375,7 @@ static const mjXDefaultEntry kDefaults_mjsJoint[] = {
   {"axis", (int)offsetof(mjsJoint, axis), 0, 3, 3, 0, {0.0, 0.0, 1.0}},
   {"springdamper", (int)offsetof(mjsJoint, springdamper), 0, 2, 0, 0, {0}},
   {"limited", (int)offsetof(mjsJoint, limited), 2, 1, 1, 0, {(double)2}},
+  {"predictivelimit", (int)offsetof(mjsJoint, predictive_limits), 3, 1, 1, 0, {0}},
   {"actuatorfrclimited", (int)offsetof(mjsJoint, actfrclimited), 2, 1, 1, 0, {(double)2}},
   {"solreflimit", (int)offsetof(mjsJoint, solref_limit), 4, mjNREF, 2, 0, {0.02, 1.0}},
   {"solimplimit", (int)offsetof(mjsJoint, solimp_limit), 4, mjNIMP, 5, 0, {0.9, 0.95, 0.001, 0.5, 2.0}},

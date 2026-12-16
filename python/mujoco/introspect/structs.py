@@ -1867,6 +1867,14 @@ STRUCTS: Mapping[str, StructDecl] = dict([
                  array_extent=('njnt',),
              ),
              StructFieldDecl(
+                 name='jnt_predictivelimit',
+                 type=PointerType(
+                     inner_type=ValueType(name='mjtBool'),
+                 ),
+                 doc='enable predictive joint limits',
+                 array_extent=('njnt',),
+             ),
+             StructFieldDecl(
                  name='jnt_actfrclimited',
                  type=PointerType(
                      inner_type=ValueType(name='mjtBool'),
@@ -8227,6 +8235,11 @@ STRUCTS: Mapping[str, StructDecl] = dict([
                  name='margin',
                  type=ValueType(name='double'),
                  doc='margin value for joint limit detection',
+             ),
+             StructFieldDecl(
+                 name='predictive_limits',
+                 type=ValueType(name='mjtBool'),
+                 doc='enable predictive joint limits',
              ),
              StructFieldDecl(
                  name='solref_limit',

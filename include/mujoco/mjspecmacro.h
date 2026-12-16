@@ -153,6 +153,7 @@
     X   ( double,        springyield,     1         ) \
     XVEC( double,        springdamper,    2         ) \
     X   ( mjtLimited,    limited,         1         ) \
+    X   ( mjtBool,       predictive_limits, 1      ) \
     XVEC( double,        range,           2         ) \
     X   ( double,        margin,          1         ) \
     XVEC( mjtNum,        solref_limit,    mjNREF    ) \

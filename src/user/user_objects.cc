@@ -4097,6 +4097,10 @@ int mjCJoint::Compile(void) {
     checklimited(this, compiler->autolimits, "joint", "", limited, hasrange);
   }
 
+  if (predictive_limits && ((type != mjJNT_SLIDE && type != mjJNT_HINGE) || !is_limited())) {
+    throw mjCError(this, "predictivelimit requires a limited slide or hinge joint");
+  }
+
   // resolve limits
   if (is_limited()) {
     // check data

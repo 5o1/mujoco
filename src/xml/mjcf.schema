@@ -1084,6 +1084,7 @@ element joint : mjsJoint {
   axis               : double[3] = {0, 0, 1} (writing=custom, dim=1)  # saved for slide/hinge
   springdamper       : double[2] (writing=custom, dim="T, 1")  # compile directive: saved as stiffness/damping
   limited            : enum<FalseTrueAuto> = auto (writing=custom)  # saved unless free
+  predictivelimit    : bool = false (field=predictive_limits)
   actuatorfrclimited : enum<FalseTrueAuto> = auto (field=actfrclimited, writing=custom)  # saved for slide/hinge
   solreflimit        : double[1..mjNREF] = {0.02, 1} (field=solref_limit, dim=solref)
   solimplimit        : double[1..mjNIMP] = {0.9, 0.95, 0.001, 0.5, 2} (field=solimp_limit, dim="1, 1, Q, 1, 1")

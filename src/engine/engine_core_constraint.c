@@ -1444,8 +1444,8 @@ static int mj_instantiateLimit(const mjModel* m, mjData* d, int count_only, int*
         // compute distance (negative: penetration)
         dist = side * (m->jnt_range[2*i+(side+1)/2] - value);
 
-        // detect joint limit
-        if (dist < margin) {
+        // Predictive joint limits keep both sides in the solve.
+        if (dist < margin || m->jnt_predictivelimit[i]) {
           if (count_only) {
             nl += addConstraintCount(m, 1, 1);
             if (nnz) *nnz += 1;
@@ -2882,6 +2882,12 @@ static inline void getimpedance(const mjtNum* solimp, mjtNum pos, mjtNum margin,
   // scale
   *imp = solimp[0] + y*(solimp[1]-solimp[0]);
   *impP = yP * sgn * (solimp[1]-solimp[0]) / solimp[2];
+}
+
+
+// Only predictive joint limits have a joint limit row at positive residual.
+static inline int predictive_limits_separated(const mjData* d, int row) {
+  return d->efc_type[row] == mjCNSTR_LIMIT_JOINT && d->efc_pos[row] > d->efc_margin[row];
 }
 
 
@@ -4388,6 +4394,11 @@ void mj_referenceConstraint(const mjModel* m, mjData* d) {
   // the position transported by h*vel
   mjtNum shift = metric ? h : 0;
   for (int i=0; i < nefc; i++) {
+    if (predictive_limits_separated(d, i)) {
+      mjtNum residual = d->efc_pos[i] - d->efc_margin[i];
+      d->efc_aref[i] = -(residual + h*d->efc_vel[i]) / (h*h);
+      continue;
+    }
     const mjtNum* kbip = KBIP + 4*i;
     d->efc_aref[i] = -kbip[1]*d->efc_vel[i]
                      -kbip[0]*kbip[2]*(d->efc_pos[i]-d->efc_margin[i] + shift*d->efc_vel[i]);
@@ -4402,7 +4413,9 @@ void mj_referenceConstraint(const mjModel* m, mjData* d) {
   // weight and reference are one identity, neither is valid alone
   if (metric) {
     for (int i=0; i < nefc; i++) {
-      d->efc_aref[i] /= implicitFactor(KBIP + 4*i, h);
+      if (!predictive_limits_separated(d, i)) {
+        d->efc_aref[i] /= implicitFactor(KBIP + 4*i, h);
+      }
     }
   }
 

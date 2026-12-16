@@ -358,6 +358,7 @@
     X   ( int,     jnt_group,             njnt,          1                    ) \
     X   ( int,     jnt_plasticadr,        njnt,          1                    ) \
     X   ( mjtBool, jnt_limited,           njnt,          1                    ) \
+    X   ( mjtBool, jnt_predictivelimit,   njnt,          1                    ) \
     X   ( mjtBool, jnt_actfrclimited,     njnt,          1                    ) \
     X   ( mjtBool, jnt_actgravcomp,       njnt,          1                    ) \
     X   ( mjtNum,  jnt_solref,            njnt,          mjNREF               ) \

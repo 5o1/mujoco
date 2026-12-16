@@ -371,6 +371,7 @@ typedef struct mjsJoint_ {         // joint specification
 
   // limits
   mjtLimited limited;              // does joint have limits
+  mjtBool predictive_limits;      // enable predictive joint limits
   double range[2];                 // joint limits
   double margin;                   // margin value for joint limit detection
   mjtNum solref_limit[mjNREF];     // solver reference: joint limits
