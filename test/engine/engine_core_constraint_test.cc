@@ -6607,5 +6607,184 @@ TEST_F(CoreConstraintTest, CapstanBlockSolverRegressions) {
   }
 }
 
+TEST_F(MujocoTest, PredictiveLimitsCrossings) {
+  const std::string driver = R"(
+    <body><inertial pos="0 0 0" mass=".003" diaginertia="1e-9 1e-9 1e-9"/>
+      <joint name="driver" type="slide" axis="1 0 0"/>
+    </body>)";
+  const std::string equality = R"(
+    <equality><joint joint1="key" joint2="driver" solref=".002 1"
+                     solimp=".99 .99 .001 .5 2"/></equality>)";
+  struct Case {
+    const char* name;
+    mjtNum q, v, force, margin;
+  };
+  const Case crossings[] = {
+      {"velocity", .0009, .125, 0, 0},
+      {"from rest", .0009, 0, .0375, 0},
+      {"mixed", .0009, .05, .0225, 0},
+      {"force reversal", 0, 0, .6, 0},
+      {"equality driven", .0009, 0, 0, 0},
+      {"margin", .0007, .125, 0, .0002},
+  };
+  for (int integrator : {mjINT_EULER, mjINT_DISCRETE, mjINT_IMPLICITFAST}) {
+    for (int solver : {mjSOL_NEWTON, mjSOL_CG, mjSOL_PGS}) {
+      for (const auto& trial : crossings) {
+        SCOPED_TRACE(::testing::Message() << trial.name << ", integrator " << integrator
+                                         << ", solver " << solver);
+        const bool coupled = std::string(trial.name) == "equality driven";
+        std::string xml = R"(
+          <mujoco><option timestep=".001" gravity="0 0 0" iterations="300" tolerance="1e-12"/>
+          <worldbody><body><inertial pos="0 0 0" mass=".0003" diaginertia="1e-9 1e-9 1e-9"/>
+          <joint name="key" type="slide" axis="1 0 0" range="0 .001" predictivelimit="true"
+                 solreflimit=".002 1" solimplimit=".9999 .9999 .001 .5 2"/>
+          </body>)" + (coupled ? driver : "") + "</worldbody>" +
+                     (coupled ? equality : "") + "</mujoco>";
+        MjModelPtr m(LoadModelFromString(xml.c_str()));
+        ASSERT_NE(m, nullptr);
+        m->opt.integrator = integrator;
+        m->opt.solver = solver;
+        m->jnt_margin[0] = trial.margin;
+        MjDataPtr d(mj_makeData(m.get()));
+        d->qpos[0] = trial.q;
+        d->qvel[0] = trial.v;
+        if (coupled) {
+          d->qpos[1] = trial.q;
+          d->qvel[1] = 1;
+        }
+        if (trial.force == .6) {
+          d->qfrc_applied[0] = -.1;
+          for (int i = 0; i < 50; ++i) {
+            mj_step(m.get(), d.get());
+          }
+        }
+        d->qfrc_applied[0] = trial.force;
+        MjDataPtr control(mj_makeData(m.get()));
+        mj_copyData(control.get(), m.get(), d.get());
+        m->jnt_predictivelimit[0] = false;
+        mj_step(m.get(), control.get());
+        m->jnt_predictivelimit[0] = true;
+        mj_step(m.get(), d.get());
+        const mjtNum stop = .001 - trial.margin;
+        EXPECT_GT(control->qpos[0], stop + MjTol(1e-6, 1e-6));
+        EXPECT_EQ(d->nl, 2);
+        mjtNum fraction = .00010002;
+        if (coupled) {
+          // Schur complement of the driver equality in J M^-1 J' + R.
+          // The driver further reduces the effective inverse mass of the key.
+          const mjtNum inv_key = 1 / (mjtNum).0003;
+          const mjtNum inv_driver = 1 / (mjtNum).003;
+          const mjtNum effective = inv_key - inv_key*inv_key /
+              (inv_key + inv_driver + d->efc_R[0]);
+          fraction = d->efc_R[2] / (d->efc_R[2] + effective);
+        }
+        EXPECT_LE(d->qpos[0], stop + fraction * (control->qpos[0] - stop)
+                                      + MjTol(2e-11, 2e-7));
+        EXPECT_GE(d->qpos[0], -MjTol(1e-9, 1e-8));
+      }
+    }
+  }
+}
+
+TEST_F(MujocoTest, PredictiveLimitsRestAndSensors) {
+  constexpr char xml[] = R"(
+    <mujoco><option timestep=".001" gravity="0 0 0"/>
+      <worldbody><body>
+        <inertial pos="0 0 0" mass=".0003" diaginertia="1e-9 1e-9 1e-9"/>
+        <joint name="key" type="slide" axis="1 0 0" range="0 .001"/>
+      </body></worldbody>
+      <sensor><jointlimitpos joint="key"/><jointlimitvel joint="key"/>
+        <jointlimitfrc joint="key"/></sensor>
+    </mujoco>)";
+  for (int integrator : {mjINT_EULER, mjINT_DISCRETE}) {
+    for (int solver : {mjSOL_NEWTON, mjSOL_CG, mjSOL_PGS}) {
+      SCOPED_TRACE(::testing::Message() << integrator << ", " << solver);
+      MjModelPtr m(LoadModelFromString(xml));
+      ASSERT_NE(m, nullptr);
+      EXPECT_FALSE(m->jnt_predictivelimit[0]);
+      m->opt.integrator = integrator;
+      m->opt.solver = solver;
+      MjDataPtr control(mj_makeData(m.get()));
+      MjDataPtr d(mj_makeData(m.get()));
+      control->qpos[0] = d->qpos[0] = .0005;
+      for (int i = 0; i < 100; ++i) {
+        control->qfrc_applied[0] = d->qfrc_applied[0] = i % 2 ? -.0003 : .0003;
+        m->jnt_predictivelimit[0] = false;
+        mj_step(m.get(), control.get());
+        m->jnt_predictivelimit[0] = true;
+        mj_step(m.get(), d.get());
+        EXPECT_NEAR(d->qpos[0], control->qpos[0], MjTol(1e-12, 1e-9));
+        EXPECT_NEAR(d->qvel[0], control->qvel[0], MjTol(1e-12, 1e-7));
+        ASSERT_EQ(d->nefc, 2);
+        for (int row = 0; row < 2; ++row) {
+          EXPECT_EQ(d->efc_force[row], 0);
+          EXPECT_EQ(d->efc_state[row], mjCNSTRSTATE_SATISFIED);
+        }
+      }
+      m->jnt_margin[0] = .0001;
+      mj_resetData(m.get(), d.get());
+      mj_resetData(m.get(), control.get());
+      control->qpos[0] = d->qpos[0] = .00095;
+      control->qfrc_applied[0] = d->qfrc_applied[0] = .0001;
+      control->qvel[0] = d->qvel[0] = .001;
+      m->jnt_predictivelimit[0] = false;
+      mj_forward(m.get(), control.get());
+      m->jnt_predictivelimit[0] = true;
+      mj_forward(m.get(), d.get());
+      ASSERT_EQ(control->nefc, 1);
+      ASSERT_EQ(d->nefc, 2);
+      EXPECT_EQ(control->efc_aref[0], d->efc_aref[1]);
+      EXPECT_EQ(control->efc_R[0], d->efc_R[1]);
+      EXPECT_EQ(d->sensordata[0], d->efc_pos[1] - d->efc_margin[1]);
+      EXPECT_EQ(d->sensordata[1], d->efc_vel[1]);
+      EXPECT_EQ(d->sensordata[2], d->efc_force[1]);
+      for (int i = 0; i < 500; ++i) {
+        m->jnt_predictivelimit[0] = false;
+        mj_step(m.get(), control.get());
+        m->jnt_predictivelimit[0] = true;
+        mj_step(m.get(), d.get());
+      }
+      EXPECT_NEAR(d->qpos[0], control->qpos[0], MjTol(1e-10, 1e-8));
+      EXPECT_NEAR(d->efc_force[1], control->efc_force[0], MjTol(1e-9, 1e-7));
+    }
+  }
+}
+
+TEST_F(MujocoTest, PredictiveLimitsXml) {
+  constexpr char xml[] = R"(
+    <mujoco><default><joint type="slide" range="0 .001" predictivelimit="true"/></default>
+    <worldbody>
+      <body><geom size=".01"/><joint name="inherited"/></body>
+      <body><geom size=".01"/><joint name="override" predictivelimit="false"/></body>
+      <body><geom size=".01"/><joint name="hinge" type="hinge"/></body>
+    </worldbody></mujoco>)";
+  char error[1024] = {};
+  mjSpec* spec = mj_parseXMLString(xml, nullptr, error, sizeof(error));
+  ASSERT_NE(spec, nullptr) << error;
+  MjModelPtr m(mj_compile(spec, nullptr));
+  ASSERT_NE(m, nullptr) << mjs_getError(spec);
+  EXPECT_TRUE(m->jnt_predictivelimit[0]);
+  EXPECT_FALSE(m->jnt_predictivelimit[1]);
+  EXPECT_TRUE(m->jnt_predictivelimit[2]);
+  char saved[4096];
+  EXPECT_EQ(mj_saveXMLString(spec, saved, sizeof(saved), error, sizeof(error)), 0) << error;
+  mj_deleteSpec(spec);
+  MjModelPtr round_trip(LoadModelFromString(saved));
+  ASSERT_NE(round_trip, nullptr);
+  for (int i = 0; i < m->njnt; ++i) {
+    EXPECT_EQ(m->jnt_predictivelimit[i], round_trip->jnt_predictivelimit[i]);
+  }
+  for (const char* attrs : {"type='ball' range='0 1'", "type='free'", "limited='false'"}) {
+    std::string invalid = "<mujoco><worldbody><body><geom size='.01'/><joint predictivelimit='true' ";
+    invalid += std::string(attrs) + "/></body></worldbody></mujoco>";
+    spec = mj_parseXMLString(invalid.c_str(), nullptr, error, sizeof(error));
+    ASSERT_NE(spec, nullptr) << error;
+    MjModelPtr rejected(mj_compile(spec, nullptr));
+    EXPECT_EQ(rejected, nullptr);
+    EXPECT_THAT(mjs_getError(spec), HasSubstr("predictivelimit requires a limited"));
+    mj_deleteSpec(spec);
+  }
+}
+
 }  // namespace
 }  // namespace mujoco
